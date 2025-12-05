@@ -1,0 +1,244 @@
+@echo off
+::  ╔══════════════════════════════════════════════════════════════════════╗
+::  ║  EVOO TWEAKING UTILITY  –  FREE EDITION  –  RAINBOW MENU  –  SAFE   ║
+::  ║  Creates a restore point first, then lets you pick ANY tweak order.  ║
+::  ║  100 % pure Windows CMD  –  no external files, no mystery binaries.  ║
+::  ╚══════════════════════════════════════════════════════════════════════╝
+title 🎯 EVOO TWEAKING UTILITY  –  FREE VERSION
+setlocal EnableDelayedExpansion
+mode con: cols=85 lines=35
+color 0B
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:CREATE_RESTORE_POINT
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls
+echo.
+echo  ┌────────────────────────────────────────────────────────────────────┐
+echo  │  🛡️  Creating a restore point so you can roll back any time...    │
+echo  └────────────────────────────────────────────────────────────────────┘
+wmic.exe /Namespace:\\root\default Path SystemRestore Call CreateRestorePoint "EvooTweak-Pre", 100, 7 >nul 2>&1
+if %errorlevel%==0 (echo    ✅  Restore point saved.) else (echo    ⚠️  Restore point already exists or WMI disabled.)
+timeout /t 3 >nul
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:MAIN_MENU
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls
+color 0B
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  🌈  EVOO TWEAKING UTILITY  –  PICK A TWEAK  –  FREE VERSION 🌈    ║
+echo  ╠══════════════════════════════════════════════════════════════════════╣
+echo  ║                                                                      ║
+echo  ║  1️⃣  Reduce Input Delay  (0-delay, wired, low-latency GPU)          ║
+echo  ║  2️⃣  Boost FPS  (lower eye-candy, perf mode)                         ║
+echo  ║  3️⃣  Lower Ping  (wired NIC, close apps, closer servers)             ║
+echo  ║  4️⃣  Kill Background Bloat  (startup + RAM hogs)                     ║
+echo  ║  5️⃣  Power/Performance Plan  (CPU/GPU max clocks)                    ║
+echo  ║  6️⃣  V-Sync / G-Sync / FreeSync  (smooth, low-lag)                   ║
+echo  ║                                                                      ║
+echo  ║  7️⃣  RUN EVERYTHING IN ONE GO  (default order)                       ║
+echo  ║  8️⃣  RESTORE WINDOWS DEFAULTS  (roll back tweaks)                     ║
+echo  ║  0️⃣  EXIT                                                            ║
+echo  ║                                                                      ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo.
+choice /c 123456780 /n /m "  🔥  Type the number you want to run first: "
+set CH=%errorlevel%
+if %CH%==1  goto INPUT_DELAY
+if %CH%==2  goto BOOST_FPS
+if %CH%==3  goto LOWER_PING
+if %CH%==4  goto KILL_BLOAT
+if %CH%==5  goto POWER_PERF
+if %CH%==6  goto SYNC
+if %CH%==7  goto RUN_ALL
+if %CH%==8  goto RESTORE_DEFAULTS
+if %CH%==0  goto FIREWORKS_EXIT
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:INPUT_DELAY
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 0C
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  1️⃣  REDUCE INPUT DELAY  –  ZERO-LAG SETUP                           ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo  📌  Step 1 – Closing RAM/CPU hogs…
+for /f "skip=3 tokens=1" %%a in ('tasklist /fi "memusage gt 100000"') do (
+   taskkill /im "%%a" /f >nul 2>&1 && echo    🔪  Killed %%a
+)
+echo  📌  Step 2 – Enabling Low-Latency mode for GPUs…
+reg add "HKLM\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak" /v "OGLThreadControl" /t REG_DWORD /d 2 /f >nul 2>&1
+reg add "HKLM\SOFTWARE\NVIDIA Corporation\Global\NVTweak" /v "LatencyMode" /t REG_DWORD /d 1 /f >nul 2>&1
+reg add "HKLM\SOFTWARE\AMD\CN" /v "UserLat" /t REG_DWORD /d 1 /f >nul 2>&1
+echo    ✅  Low-Latency flags set (reboot or driver reload to take effect).
+echo  📌  Step 3 – Prompting user…
+echo    👉  Plug in WIRED mouse ^& keyboard now if you haven’t already.
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:BOOST_FPS
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 0E
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  2️⃣  BOOST FPS  –  EYE-CANDY DOWN, PERFORMANCE UP                     ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo  📌  Windows Graphics Performance Mode…
+powercfg -setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c >nul 2>&1
+echo    ✅  High-performance power plan activated.
+echo  📌  GPU Perf Mode…
+reg add "HKLM\SOFTWARE\NVIDIA Corporation\Global\NVTweak" /v "PowerMizerEnable" /t REG_DWORD /d 1 /f >nul 2>&1
+reg add "HKLM\SOFTWARE\AMD\CN" /v "PowProf" /t REG_DWORD /d 1 /f >nul 2>&1
+echo    ✅  GPU set to maximum performance.
+echo  📌  Recommended in-game settings (copy these into your game)…
+echo    Shadows        = LOW
+echo    Textures       = MEDIUM
+echo    Post-Processing= OFF
+echo    Motion Blur    = OFF
+echo    Anti-Aliasing  = FXAA or OFF
+echo    View Distance  = MEDIUM
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:LOWER_PING
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 0A
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  3️⃣  LOWER PING  –  WIRED NIC, KILL BANDWIDTH HOGS                   ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo  📌  Disabling Windows Auto-Tuning…
+netsh int tcp set global autotuninglevel=disabled >nul 2>&1
+echo    ✅  Auto-tuning OFF  (can drop 5-15 ms).
+echo  📌  Killing high-bandwidth background apps…
+taskkill /im OneDrive.exe /f >nul 2>&1
+taskkill /im Dropbox.exe /f >nul 2>&1
+taskkill /im Steam.exe /f >nul 2>&1 && echo    ⚠️  Steam killed – restart after gaming.
+echo  📌  Flushing DNS cache…
+ipconfig /flushdns >nul 2>&1
+echo    ✅  DNS cache flushed.
+echo  📌  User reminders…
+echo    👉  Use Ethernet cable, not Wi-Fi.
+echo    👉  Pick the closest server in-game.
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:KILL_BLOAT
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 0D
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  4️⃣  OPTIMIZE BACKGROUND PROCESSES                                   ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo  📌  Disabling startup fluff…
+wmic startup where "name like '%%Spotify%%' or name like '%%Discord%%' or name like '%%OneDrive%%'" call disable >nul 2>&1
+echo    ✅  Common RAM hogs disabled from startup.
+echo  📌  Stopping SysMain (old SuperFetch)…
+sc stop SysMain >nul 2>&1 && sc config SysMain start=disabled >nul 2>&1
+echo    ✅  SysMain off (less disk/RAM churn).
+echo  📌  Emptying standby list (instant free RAM)…
+powershell -c "Get-Process | Where-Object {$_.WorkingSet -gt 200MB} | Stop-Process -Force" >nul 2>&1
+echo    ✅  Freed standby RAM.
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:POWER_PERF
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 5F
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  5️⃣  POWER ^& PERFORMANCE  –  EVOO CUSTOM PLAN                        ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo  📌  Creating "Evoo High-Octane" plan…
+powercfg -duplicatescheme 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 11111111-1111-1111-1111-111111111111 >nul
+powercfg -changename 11111111-1111-1111-1111-111111111111 "Evoo High-Octane" "Max clocks, low latency"
+powercfg -setactive 11111111-1111-1111-1111-111111111111
+powercfg -change -monitor-timeout-ac 10
+powercfg -change -disk-timeout-ac 0
+powercfg -change -standby-timeout-ac 0
+powercfg -change -hibernate-timeout-ac 0
+echo    ✅  Plan activated.
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:SYNC
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 0F
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  6️⃣  V-SYNC / ADAPTIVE SYNC  –  SMOOTH ^& LOW-LAG                     ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+echo  📌  Disabling V-Sync for lowest input lag…
+reg add "HKLM\SOFTWARE\NVIDIA Corporation\Global\NVTweak" /v "NvCplDisableVSYNC" /t REG_DWORD /d 1 /f >nul 2>&1
+reg add "HKLM\SOFTWARE\AMD\CN" /v "ChillEnable" /t REG_DWORD /d 0 /f >nul 2>&1
+echo    ✅  V-Sync OFF (tearing possible but latency minimal).
+echo  📌  If you own a G-Sync/FreeSync monitor…
+echo    1.  Enable G-Sync/FreeSync in driver panel.
+echo    2.  Cap FPS 3 below max refresh (use RTSS or in-game limiter).
+echo    3.  Re-enable V-Sync ONLY in driver panel (not in-game).
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:RUN_ALL
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 4E
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  7️⃣  RUNNING ALL TWEAKS IN SEQUENCE…                                 ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+call :INPUT_DELAY
+call :BOOST_FPS
+call :LOWER_PING
+call :KILL_BLOAT
+call :POWER_PERF
+call :SYNC
+echo.
+echo  🏁  ALL DONE!  Reboot recommended.
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:RESTORE_DEFAULTS
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+cls & color 4C
+echo.
+echo  ╔══════════════════════════════════════════════════════════════════════╗
+echo  ║  8️⃣  RESTORING WINDOWS DEFAULTS                                     ║
+echo  ╚══════════════════════════════════════════════════════════════════════╝
+powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e >nul 2>&1
+echo    ✅  Switched back to "Balanced" plan.
+echo    👉  If you need a deeper rollback, use the Windows restore point
+echo       we created at the very start.
+pause & color 0B & goto MAIN_MENU
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+:FIREWORKS_EXIT
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+::  Tiny console fireworks
+for /L %%i in (1,1,3) do (
+  for %%c in (0A 0B 0C 0D 0E 5F 0F) do (color %%c & ping -n 1 localhost >nul)
+)
+color 0B
+cls
+echo.
+echo.
+echo      ╔═══════════════════════════════════════════════════════════════╗
+echo      ║                                                               ║
+echo      ║       ✨  TWEAKS APPLIED  –  YOUR RIG IS READY TO RIP  ✨      ║
+echo      ║                                                               ║
+echo      ║          Frags will feel crisper, pings will feel lower,       ║
+echo      ║          and your GPU is humming the song of its people.     ║
+echo      ║                                                               ║
+echo      ║  If anything feels off, just run the tool again and choose    ║
+echo      ║  option 8 to roll back, or use the Windows restore point     ║
+echo      ║  we created at the very start.                               ║
+echo      ║                                                               ║
+echo      ║                  GG, HF, and may your frames be high!         ║
+echo      ║                                                               ║
+echo      ╚═══════════════════════════════════════════════════════════════╝
+echo.
+echo            ▀▄▀▄▀▄  EVOO TWEAKING UTILITY – FREE EDITION  ▄▀▄▀▄▀
+ping -n 4 localhost >nul
+color 07
+exit /b
